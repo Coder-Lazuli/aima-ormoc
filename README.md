@@ -88,7 +88,7 @@ Exact versions are locked in `composer.lock` and `package-lock.json`; run `compo
 ## Installation
 
 ```bash
-git clone https://github.com/Coder-Lazuli/aima-ormoc aima-ormoc
+git clone https://github.com/Coder-Lazuli/aima-ormoc.git aima-ormoc
 cd aima-ormoc
 
 composer install
