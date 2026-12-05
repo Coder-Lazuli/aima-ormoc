@@ -46,6 +46,10 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
+      # First: without a .env the app boots as production, and composer's package discovery stops at the OTP guard.
+      - name: Copy Environment File
+        run: cp .env.example .env
+
       # Before the build: the Filament theme CSS is imported from vendor/.
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
@@ -55,9 +59,6 @@ jobs:
 
       - name: Build Assets
         run: npm run build
-
-      - name: Copy Environment File
-        run: cp .env.example .env
 
       - name: Generate Application Key
         run: php artisan key:generate
