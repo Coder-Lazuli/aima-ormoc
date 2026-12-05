@@ -1,0 +1,24 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('blood_drive_willing_donors', function (Blueprint $table) {
+            $table->id();
+            $table->foreignUuid('donor_acc_id')->constrained('donor_accounts');
+            $table->foreignId('blood_drive_id')->constrained('blood_drives');
+            $table->timestamp('marked_at')->useCurrent();
+            $table->unique(['donor_acc_id', 'blood_drive_id'], 'blood_drive_willing_donors_index_6');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('blood_drive_willing_donors');
+    }
+};

@@ -1,0 +1,127 @@
+{
+    "notice": "General information. Staff decide your eligibility at screening.",
+    "faqCategories": ["Eligibility", "Donation Process", "Safety & Health", "Donor Accounts"],
+    "faqs": [
+        {
+            "id": "faq-1",
+            "category": "Eligibility",
+            "question": "Who is eligible to donate blood in Ormoc City?",
+            "answer": "You can donate blood if you are between 18 and 65 years old (16–17 with written parental consent), weigh at least 50 kg (110 lbs), have normal blood pressure and pulse, and are feeling healthy on the day of donation."
+        },
+        {
+            "id": "faq-2",
+            "category": "Eligibility",
+            "question": "How often can I donate blood?",
+            "answer": "You can donate whole blood again 90 days after your last donation. Your Eligibility page shows the date, and staff confirm at screening that you can donate."
+        },
+        {
+            "id": "faq-3",
+            "category": "Donation Process",
+            "question": "Can I register as a donor online before visiting?",
+            "answer": "No. Staff at a blood bank register you for a donor account during a donation visit, and you then choose your own password. If you gave an email address, a link is sent to it. If you gave only a mobile number, nothing is texted: open Forgot password, enter your number and type the 6-digit code you are texted. If you forget your password later, use Forgot password the same way: an email address is sent a link, and a mobile number is texted a code. For a donation visit, choose a blood bank and confirm its donation schedule first; blood stations do not collect donations. Staff screening determines eligibility to donate."
+        },
+        {
+            "id": "faq-4",
+            "category": "Donation Process",
+            "question": "How long does the entire donation process take?",
+            "answer": "The full visit takes about 30 to 45 minutes. The actual blood drawing process only takes 8 to 10 minutes. The rest of the time covers physical health screening, hemoglobin testing, and post-donation resting with refreshments."
+        },
+        {
+            "id": "faq-5",
+            "category": "Safety & Health",
+            "question": "Is blood donation safe?",
+            "answer": "Yes, 100% safe. All equipment (needles, collection bags, test kits) is sterile, single-use, and disposed of immediately after your donation. You cannot contract any disease by donating blood."
+        },
+        {
+            "id": "faq-6",
+            "category": "Safety & Health",
+            "question": "How should I prepare before going to donate?",
+            "answer": "Get at least 6 to 8 hours of sleep the night before, drink plenty of water or juice (at least 2–3 glasses), avoid fatty foods 24 hours prior, and eat a light, healthy meal within 4 hours before your donation. Avoid alcohol for at least 24 hours before donating."
+        },
+        {
+            "id": "faq-7",
+            "category": "Donor Accounts",
+            "question": "What benefits do I get with my Aima Ormoc donor account?",
+            "answer": "With your donor account you can see whether you are eligible to donate, and on your Eligibility page when you can donate again and any deferral. You can view your past donation visits and the steps staff recorded, get reminders and updates about eligibility, matching blood requests and blood drives (and choose which you want, or take a break), and show your donor QR code."
+        },
+        {
+            "id": "faq-8",
+            "category": "Safety & Health",
+            "question": "Can I request blood for an emergency patient through this website?",
+            "answer": "No. This public platform is an informational and donor management directory, not an emergency dispatch system. For urgent emergency blood procurement, contact the hospital or blood bank directly via phone or emergency hotline immediately."
+        }
+    ],
+    "requirements": [
+        {
+            "title": "Age Requirement",
+            "description": "18 to 65 years old (16–17 allowed with written parental consent).",
+            "icon": "calendar-days"
+        },
+        {
+            "title": "Body Weight",
+            "description": "Must weigh at least 50 kg (110 lbs) for a standard 450 mL whole blood donation.",
+            "icon": "scale"
+        },
+        {
+            "title": "General Health",
+            "description": "Feeling well and in good health without active cold, fever, or flu symptoms.",
+            "icon": "heart-pulse"
+        },
+        {
+            "title": "Donation Interval",
+            "description": "At least 90 days since your last whole blood donation.",
+            "icon": "calendar-clock"
+        }
+    ],
+    "steps": [
+        {
+            "step": "01",
+            "phase": "Before you arrive",
+            "title": "Pre-Donation Preparation",
+            "description": "Get a full 6–8 hours of restful sleep before donation day. Drink 2–3 large glasses of water or fruit juice to ensure proper hydration. Eat a healthy, light meal 2–4 hours prior to donating (avoid fatty or fried foods). Avoid alcohol for at least 24 hours.",
+            "icon": "utensils"
+        },
+        {
+            "step": "02",
+            "phase": "At the blood bank",
+            "title": "Arrival & Physical Screening",
+            "description": "Bring a valid government or school ID with a photo to a listed blood bank that collects donations. Medical staff will measure your weight, blood pressure, pulse, and perform a quick finger-prick test to check your hemoglobin levels.",
+            "icon": "user-check"
+        },
+        {
+            "step": "03",
+            "phase": "At the blood bank",
+            "title": "On-Site Donor Account Setup",
+            "description": "During your visit, facility staff register you for an Aima Ormoc donor account. If you gave an email address, a password link is sent to it and you choose your own password from it. If you gave only a mobile number, use Forgot password with that number and type the 6-digit code you are texted.",
+            "icon": "heart-handshake"
+        },
+        {
+            "step": "04",
+            "phase": "At the blood bank",
+            "title": "Blood Collection (8–10 Minutes)",
+            "description": "You will relax on a sanitized, comfortable donation bed while a licensed phlebotomist cleans your arm and gently draws approximately 450–500 mL of whole blood using single-use, sterile equipment.",
+            "icon": "clock"
+        },
+        {
+            "step": "05",
+            "phase": "After your donation",
+            "title": "Rest & Refreshment (15 Minutes)",
+            "description": "After the needle is removed, rest in the recovery area for 10–15 minutes while enjoying complimentary juice and biscuits. Avoid heavy lifting or vigorous exercise for the remainder of the day.",
+            "icon": "shield-check"
+        }
+    ],
+    "eligibilityHelp": [
+        {
+            "title": "How your return date is worked out",
+            "text": "Your return date uses your last completed donation recorded here and any temporary deferral end date. The later date applies. Donations made elsewhere may not be recorded here; tell staff about them."
+        },
+        {
+            "title": "Understanding a deferral",
+            "text": "A temporary deferral ends on its recorded date, but you may still need to wait after your last donation. An indefinite deferral has no automatic end date and needs staff review. A permanent deferral restricts donation without an expiry date. Contact a blood bank for questions about your own deferral."
+        },
+        {
+            "title": "Before you visit",
+            "text": "Rest, eat a meal, drink water, and bring valid photo ID. Contact the blood bank before travelling if you have questions about your health, medicines, or recent procedures. Staff screening determines whether donation can proceed."
+        }
+    ]
+}

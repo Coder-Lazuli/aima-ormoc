@@ -1,0 +1,73 @@
+.DS_Store
+/_ide_helper.php
+/_ide_helper_models.php
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/bootstrap/ssr
+/node_modules
+/public/build
+/public/css/devletes
+/public/css/filament
+/public/fonts/filament
+/public/hot
+/public/js/filament
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+auth.json
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+
+# Agent tooling: local-only, never shared. Everything here is regenerated or
+# re-synced by whichever agent is running, so tracking it guarantees drift
+# between copies (which is how .clinerules ended up holding a second, already
+# stale rules tree).
+.ai
+# .agents is local-only, except olakunlevpn-filament-skills, which stays tracked:
+# it is a licensed third-party skill (see its LICENSE.md) rather than agent state.
+.agents
+!.agents/skills/olakunlevpn-filament-skills/
+!.agents/skills/olakunlevpn-filament-skills/**
+.github/skills
+.claude
+.clinerules
+.opencode
+/vscode
+AGENTS.md
+opencode.json
+boost.json
+skills-lock.json
+.sloppy-health.json
+
+# Agent working notes. Not source: assessments are scratch output from an audit
+# or planning pass, and the session transcripts are the raw conversation that
+# produced them. docs/requirements.md and docs/testing-checklist.md are the
+# tracked authorities these feed.
+docs/assessments/
+docs/archived/
+docs/retired_testing/
+docs/fidelity-matrix.md
+PRODUCT.md
+session-ses_*.md
+.scratch
+.codex
+docs/agents
+GLOSSARY.md
+.impeccable/config.json
+.mcp.json
+docs/superpowers
+.impeccable
+/public/css/laboiteacode
+codex-session-01a14bab-bfb8-7490-a93f-9f493e82eef1.md

@@ -1,0 +1,4315 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Laravel",
+        "version": "0.0.1"
+    },
+    "servers": [
+        {
+            "url": "http://localhost/api"
+        }
+    ],
+    "paths": {
+        "/v1/auth/login": {
+            "post": {
+                "operationId": "auth.login",
+                "description": "Returns the session when the device is trusted and the login contact verified. Otherwise a code is sent\nand a challenge is returned, to be completed through `/auth/verify` (R1.6, R1.7).",
+                "summary": "Authenticate donor user and issue an API access token",
+                "tags": [
+                    "Auth"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AuthSessionResource`\n\n`LoginChallengeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/components/schemas/AuthSessionResource"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/LoginChallengeResource"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Account is inactive, suspended, or does not have donor privileges."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Invalid email or password."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/v1/auth/verify": {
+            "post": {
+                "operationId": "auth.verify",
+                "summary": "Verify a mobile login challenge and issue a device-bound access token",
+                "tags": [
+                    "Auth"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VerifyLoginRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AuthSessionResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthSessionResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "This account can no longer sign in."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/v1/auth/me": {
+            "get": {
+                "operationId": "auth.me",
+                "summary": "Get the authenticated donor's profile and account status",
+                "tags": [
+                    "Auth"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DonorUserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "user": {
+                                            "$ref": "#/components/schemas/DonorUserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "user"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/auth/logout": {
+            "post": {
+                "operationId": "auth.logout",
+                "summary": "Invalidate the current session token",
+                "tags": [
+                    "Auth"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Successfully signed out."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/terms/accept": {
+            "post": {
+                "operationId": "auth.acceptTerms",
+                "summary": "Record acceptance of the Terms and Conditions (R1.15). Accepting twice records it once",
+                "tags": [
+                    "Auth"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DonorUserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "user": {
+                                            "$ref": "#/components/schemas/DonorUserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "user"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/blood-drives": {
+            "get": {
+                "operationId": "bloodDrive.index",
+                "summary": "The drives a donor can see, soonest first: upcoming and ongoing, never cancelled or finished. Each says whether\nthe donor is on the list and whether they can vote, and why not. A drive is viewable whatever the donor's\neligibility; only the vote is gated",
+                "tags": [
+                    "BloodDrive"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `DriveResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/DriveResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/blood-drives/{id}": {
+            "get": {
+                "operationId": "bloodDrive.show",
+                "summary": "One drive the donor can see. A cancelled or finished drive is not found, as it is not listed",
+                "tags": [
+                    "BloodDrive"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DriveResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DriveResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundHttpException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/blood-drives/{id}/willingness": {
+            "put": {
+                "operationId": "bloodDrive.willingness",
+                "summary": "Say whether you will attend (R5.3-EX14). `willing: true` marks, `willing: false` withdraws; asking for the state\nyou already have changes nothing. Marking is refused with the web's sentence when the account is not active, the\ndrive has started or is cancelled, or the donor is not eligible by the drive's date (422). Withdrawing needs no\neligibility and is allowed while the drive is cancelled, but not once it has started. The answer is the drive as\nit now stands for the donor",
+                "tags": [
+                    "BloodDrive"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SetDriveWillingnessRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`DriveResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DriveResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundHttpException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/blood-requests/{reference}": {
+            "get": {
+                "operationId": "bloodRequest.show",
+                "description": "Read through `PublicRequestRead`, the public request page's own reader: a request is shown only when it is\npublished and its facility is active (R3.1), a reference that is unpublished looks the same as one that does not\nexist, and the patient, the slots and the handling facilities are never selected.",
+                "summary": "Read the R7.4 aggregate for one already-known public request reference",
+                "tags": [
+                    "BloodRequest"
+                ],
+                "parameters": [
+                    {
+                        "name": "reference",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`BloodRequestResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/BloodRequestResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundHttpException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/v1/donor/contacts": {
+            "get": {
+                "operationId": "contact.index",
+                "summary": "The donor's own contacts, newest first (R1.11), with whether each can be removed",
+                "tags": [
+                    "Contact"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ContactResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ContactResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "contact.store",
+                "description": "The contact is the one the code was sent for and is not sent again. A wrong, expired or spent code is a 422 on\n`code`, and the fifth wrong guess spends it.",
+                "summary": "Enter the code that was sent: the contact is then the donor's, and verified (R1.23)",
+                "tags": [
+                    "Contact"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddContactRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`ContactResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ContactResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/contacts/code": {
+            "post": {
+                "operationId": "contact.sendCode",
+                "description": "The current password is asked first. Whatever the contact, the answer is the same: a code was sent if it can be\nadded. A contact that cannot be added (another account's verified contact) is sent nothing and is not told apart.\nOnly what concerns the donor's own account is refused: a contact already theirs, one revoked from them, two of\nthat kind already held, too many codes asked for (422), a blocked profile (403).",
+                "summary": "Send a code to a contact to add, or to one of the donor's own that is not verified (R1.23)",
+                "tags": [
+                    "Contact"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SendContactCodeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ContactCodeSentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ContactCodeSentResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/CodeNotSent"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/contacts/{contact}": {
+            "patch": {
+                "operationId": "contact.update",
+                "summary": "Turn delivery of operational notices to one of the donor's own contacts on or off (R6.1-EX3). Security notices\nstill arrive. A contact that is not theirs is a 404, the same as one that does not exist",
+                "tags": [
+                    "Contact"
+                ],
+                "parameters": [
+                    {
+                        "name": "contact",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateContactRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ContactResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ContactResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "contact.destroy",
+                "summary": "Remove one of the donor's own contacts (R1.11). Never the last verified one (422). A contact that is not theirs\nis a 404, the same as one that does not exist",
+                "tags": [
+                    "Contact"
+                ],
+                "parameters": [
+                    {
+                        "name": "contact",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`MessageResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/reactivate": {
+            "post": {
+                "operationId": "donorProfile.reactivate",
+                "summary": "Confirm reactivating donor access (R2.1). Signing in alone never reactivates; this does. A donor already\nactive is answered as is. A blocked profile cannot reactivate itself (409), and a suspended account never\nreaches here",
+                "tags": [
+                    "DonorProfile"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DonorUserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "user": {
+                                            "$ref": "#/components/schemas/DonorUserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "user"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "`ConflictResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConflictResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/devices": {
+            "get": {
+                "operationId": "donorProfile.devices",
+                "summary": "Get donor trusted devices list (R1.13)",
+                "tags": [
+                    "DonorProfile"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `TrustedDeviceResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TrustedDeviceResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/devices/{deviceId}": {
+            "delete": {
+                "operationId": "donorProfile.revokeDevice",
+                "summary": "Revoke a trusted device (R1.13), with the tokens issued to it. The device the request comes from cannot be\nrevoked here (422): the donor signs out instead",
+                "tags": [
+                    "DonorProfile"
+                ],
+                "parameters": [
+                    {
+                        "name": "deviceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Device access revoked successfully."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundHttpException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/deactivate": {
+            "post": {
+                "operationId": "donorProfile.deactivate",
+                "summary": "Leave donor access (R2.1). Asks for the current password, takes the donor access version the app last read\n(409 when it changed since), and goes through the same action as the web, so it is audited as the donor's own.\nThe session stays, so the app can show the reactivation confirmation",
+                "tags": [
+                    "DonorProfile"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DeactivateDonorRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`DonorUserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "user": {
+                                            "$ref": "#/components/schemas/DonorUserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "user"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "`ConflictResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConflictResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/history": {
+            "get": {
+                "operationId": "donorProfile.history",
+                "summary": "The donor's own finished visits, ten to a page, newest first (R4.3). Filter by `outcome` and `year` as the\ndonor panel does. A facility's own log entries are not part of it (B76)",
+                "tags": [
+                    "DonorProfile"
+                ],
+                "parameters": [
+                    {
+                        "name": "outcome",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "donated",
+                                "deferred",
+                                "cancelled"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 2000,
+                            "maximum": 2100
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `DonationVisitResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/DonationVisitResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/history/years": {
+            "get": {
+                "operationId": "donorProfile.historyYears",
+                "summary": "The years the donor has finished visits in, newest first: what the history's year filter offers (R4.3)",
+                "tags": [
+                    "DonorProfile"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`HistoryYearsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HistoryYearsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/personal-information": {
+            "get": {
+                "operationId": "donorProfile.personalInformation",
+                "summary": "The donor's own recorded details, read-only (R4.3): name, birthdate, sex and the barangay-level address. A\ncorrection is made by blood-bank staff or the DPO, not here",
+                "tags": [
+                    "DonorProfile"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PersonalInformationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PersonalInformationResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/stop-using-data": {
+            "post": {
+                "operationId": "donorProfile.stopUsingData",
+                "summary": "Stop using my data (R2.11): the donor withdraws their consent. Asks the current password (wrong guesses counted\nwith the web's). Goes through the same action as the web: every access the person holds is suspended, a visit in\nprogress is cancelled, and it is audited as the donor's own. The app is signed out at once; getting back is an\nadministrator's or a blood bank's to do (R2.2, R2.3). 409 when the person is the last administrator",
+                "tags": [
+                    "DonorProfile"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StopUsingDataRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`MessageResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageResource"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "`ConflictResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConflictResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/visit": {
+            "get": {
+                "operationId": "donorProfile.currentVisit",
+                "summary": "The visit the donor has in progress, with the steps staff have recorded so far (R4.3). 204 when there is none.\nThe history never holds an open visit, so this is the only place the app gets it",
+                "tags": [
+                    "DonorProfile"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "200": {
+                        "description": "`CurrentVisitResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CurrentVisitResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/eligibility": {
+            "get": {
+                "operationId": "donorProfile.eligibility",
+                "summary": "What the donor's Eligibility page shows (R4.3, R6.3): the state, when it clears, and any deferral with the\nfacility that recorded it. The app's home says only Eligible or Not Eligible; this is where the details are",
+                "tags": [
+                    "DonorProfile"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DonorEligibilityResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DonorEligibilityResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/consent/live-location": {
+            "post": {
+                "operationId": "donorProfile.toggleLiveLocation",
+                "summary": "Toggle live location consent under R2.4",
+                "tags": [
+                    "DonorProfile"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "consented": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "consented"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`LiveLocationConsentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LiveLocationConsentResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/blood-requests": {
+            "get": {
+                "operationId": "donorRequest.index",
+                "summary": "The open requests for the signed-in donor's exact blood type and Rh (R7.4's donor tier), the donor panel's own\nfeed: pending, from an active facility, emergencies first and then the oldest; every published request for a donor\nwith no blood type on file. Ten to a page; the donor panel offers no search or filters, so this takes only `page`.\nThe request's own page carries the rest",
+                "tags": [
+                    "DonorRequest"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `DonorRequestSummaryResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/DonorRequestSummaryResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/blood-requests/all": {
+            "get": {
+                "operationId": "donorRequest.all",
+                "summary": "Every published request from a verified active facility, any blood type or status, oldest first and ten to a page\n(R7.4's all-requests list). The compatibility-scoped feed above stays the donor's own tier",
+                "tags": [
+                    "DonorRequest"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `DonorRequestSummaryResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/DonorRequestSummaryResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/blood-requests/{reference}": {
+            "get": {
+                "operationId": "donorRequest.show",
+                "summary": "A request the signed-in donor may open (R7.4's donor tier): one for their exact blood type and Rh, whatever its status,\nas the donor panel's request page shows it. Carries what the donor's own situation means for it, the blood banks\nthey could give at (the requesting bank first, then nearest to their home) and the link that shares it. A request\nthat is unpublished, or that is for another blood type, is not found. The public reference lookup stays aggregate",
+                "tags": [
+                    "DonorRequest"
+                ],
+                "parameters": [
+                    {
+                        "name": "reference",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DonorRequestResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DonorRequestResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundHttpException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/facilities": {
+            "get": {
+                "operationId": "facility.index",
+                "description": "Read through `PublicFacilityRead`, the public pages' own reader, so the app and the web list the same facilities\n(a suspended or decommissioned one is absent), publish the same contacts and hours, and decide a shortage by the\nsame rule (`ScarcityLabel`): at or below the threshold the count always shows, above it only when the facility\nshows its figures, and nothing otherwise. A blood station says it does not take donations (R3.1).",
+                "summary": "The active blood service facilities with each one's live scarcity (R5.4), alphabetically",
+                "tags": [
+                    "Facility"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `FacilityResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/FacilityResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/v1/help": {
+            "get": {
+                "operationId": "help.show",
+                "summary": "The FAQ and the donation guide, the same content as the guest pages and the donor panel's Help page. Nothing\nprivate is in it, so it needs no sign-in",
+                "tags": [
+                    "Help"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`HelpResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HelpResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/donor/location-sharing": {
+            "get": {
+                "operationId": "locationSharing.show",
+                "summary": "Whether sharing is on. Nothing about where the donor is or when it was shared: sharing is a plain toggle",
+                "tags": [
+                    "LocationSharing"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`LocationSharingResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/LocationSharingResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/location-sharing/report": {
+            "post": {
+                "operationId": "locationSharing.report",
+                "summary": "Report the device's position. Only the nearest barangay is kept: the position is not stored, returned or audited.\nA position outside the Philippines is refused (422), as is a report while sharing is off. A location is stored at\nmost once an hour per donor: a report within the hour of the last one is accepted and changes nothing, with no\nmessage. Ten a minute at most, as an anti-abuse cap",
+                "tags": [
+                    "LocationSharing"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportLocationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`LocationSharingResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/LocationSharingResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/notifications": {
+            "get": {
+                "operationId": "notification.index",
+                "summary": "List in-app notifications for matches, drives, eligibility, and security (R6.1, R6.2, R6.3)",
+                "tags": [
+                    "Notification"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "body": {
+                                                        "type": "string"
+                                                    },
+                                                    "category": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "security",
+                                                            "drive",
+                                                            "eligibility",
+                                                            "match"
+                                                        ]
+                                                    },
+                                                    "is_read": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "target_reference": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "title",
+                                                    "body",
+                                                    "category",
+                                                    "is_read",
+                                                    "target_reference",
+                                                    "created_at"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/notifications/{id}/read": {
+            "post": {
+                "operationId": "notification.markAsRead",
+                "summary": "Mark a single notification as read",
+                "tags": [
+                    "Notification"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "is_read": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "is_read"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundHttpException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/notifications/{id}/unread": {
+            "post": {
+                "operationId": "notification.markAsUnread",
+                "summary": "Mark a single notification unread again (R6.1), as the web's bell does",
+                "tags": [
+                    "Notification"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "is_read": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "is_read"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundHttpException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/notifications/read-all": {
+            "post": {
+                "operationId": "notification.markAllAsRead",
+                "summary": "Mark all notifications as read",
+                "tags": [
+                    "Notification"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "All notifications marked as read."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/notification-choices": {
+            "get": {
+                "operationId": "notificationChoices.show",
+                "summary": "What the donor hears about (R6.4): the groups they can switch off, and the break if one is running. The same as\nAccount, Notifications on the web",
+                "tags": [
+                    "NotificationChoices"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`NotificationChoicesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationChoicesResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "notificationChoices.update",
+                "summary": "Switch groups of operational notices on or off (R6.4). A group not named is left as it was. 409 during a break:\nthe choices are paused until it ends",
+                "tags": [
+                    "NotificationChoices"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateNotificationChoicesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`NotificationChoicesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationChoicesResource"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "`ConflictResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConflictResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/notification-break": {
+            "post": {
+                "operationId": "notificationChoices.startBreak",
+                "summary": "Pause every reminder and update for a number of days, weeks or months the donor chooses, up to a year (R6.4).\nSecurity notices still arrive. 422 for a number below 1, a unit that is not days, weeks or months, or a break\nlonger than a year",
+                "tags": [
+                    "NotificationChoices"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartNotificationBreakRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`NotificationChoicesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationChoicesResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "notificationChoices.endBreak",
+                "summary": "End the break early (R6.4); the donor's choices apply again",
+                "tags": [
+                    "NotificationChoices"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`NotificationChoicesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationChoicesResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/auth/password-reset": {
+            "post": {
+                "operationId": "password.requestReset",
+                "summary": "Ask for a new password (R1.9). A mobile number is texted a 6-digit code, since carriers may filter a link in a text,\nand an email address is emailed one too, to type in the app, which has no page to open a link in. The web sends an\nemail address a link instead. The answer is the same whether or not an account matched",
+                "tags": [
+                    "Password"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "`PasswordResetRequestedResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PasswordResetRequestedResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/v1/auth/password-reset/code": {
+            "post": {
+                "operationId": "password.confirmCode",
+                "summary": "Step two for a mobile number (R1.9): the code that was texted. A right code answers with a short-lived `proof` to\nset the password with; the code is used up only then. Every miss (wrong, expired, used, replaced, dead after too\nmany guesses, a number with no account, a person who is not a donor) gets the same answer, so this cannot be used\nto find out who has an account",
+                "tags": [
+                    "Password"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetCodeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PasswordResetProofResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PasswordResetProofResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/v1/auth/password-reset/password": {
+            "post": {
+                "operationId": "password.completeReset",
+                "summary": "Step three for a mobile number (R1.9): the new password. It finishes the code the way the web does (R1.17): the\npassword is stored, the number verified, the code used up and the donor's other devices signed out, and this\ndevice is trusted (R1.13). The donor is signed in on it, as the web signs them in, since a donor with only a mobile\nnumber has no email to sign in with",
+                "tags": [
+                    "Password"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetCompleteRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AuthSessionResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthSessionResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/v1/donor/password": {
+            "post": {
+                "operationId": "password.change",
+                "summary": "Choose a new password (R1.8). Asks for the current one. The donor's other signed-in devices are signed out; this\none stays",
+                "tags": [
+                    "Password"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`MessageResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/donor/push-token": {
+            "put": {
+                "operationId": "pushToken.store",
+                "description": "Send it after signing in and whenever Firebase gives the app a new token; the new one replaces the one before. A\npush carries only \"you have a new notification\" and the notification's id.",
+                "summary": "Tell the server where to push for this phone (R6.1)",
+                "tags": [
+                    "PushToken"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegisterPushTokenRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Push notifications are on for this device."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "pushToken.destroy",
+                "description": "Signing out and revoking the device do this too, so the app need not ask first.",
+                "summary": "Stop pushing to this phone (R6.1)",
+                "tags": [
+                    "PushToken"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Push notifications are off for this device."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/terms": {
+            "get": {
+                "operationId": "terms.show",
+                "summary": "The official Terms and Data Privacy Notice (R1.15): the same document the web shows, as blocks. Open to a donor\nwho has not accepted them yet, since reading them is what the gate is for",
+                "tags": [
+                    "Terms"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`TermsDocumentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TermsDocumentResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AddContactRequest": {
+                "type": "object",
+                "description": "R1.23: the six-digit code that was sent to the contact. The contact itself is not sent again: the server kept the one\nthe code was sent for, so a code cannot be used for another contact.",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "description": "The six digits sent to the contact."
+                    }
+                },
+                "required": [
+                    "code"
+                ],
+                "title": "AddContactRequest"
+            },
+            "AuthSessionResource": {
+                "type": "object",
+                "properties": {
+                    "access_token": {
+                        "type": "string"
+                    },
+                    "token_type": {
+                        "type": "string",
+                        "const": "Bearer"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/DonorUserResource"
+                    }
+                },
+                "required": [
+                    "access_token",
+                    "token_type",
+                    "user"
+                ],
+                "title": "AuthSessionResource"
+            },
+            "BloodRequestResource": {
+                "type": "object",
+                "properties": {
+                    "reference": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "The request's status code, for example `PENDING`."
+                    },
+                    "status_label": {
+                        "type": "string",
+                        "description": "The status in words, as the public page shows it."
+                    },
+                    "facility_name": {
+                        "type": "string",
+                        "description": "The requesting facility."
+                    },
+                    "facility_logo_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The requesting facility's logo URL, or null when it has none."
+                    },
+                    "facility_initials": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Up to two capitals from the facility's name, to draw when there is no logo or it will not load."
+                    },
+                    "blood_group": {
+                        "type": "string",
+                        "description": "For example `O+`."
+                    },
+                    "donations_needed": {
+                        "type": "integer",
+                        "description": "Donations still needed."
+                    },
+                    "donations_ongoing": {
+                        "type": "integer",
+                        "description": "Donations in progress."
+                    },
+                    "units_ready_on_site": {
+                        "type": "integer",
+                        "description": "Units ready on site."
+                    },
+                    "accepts_donations": {
+                        "type": "boolean",
+                        "description": "False for a blood station, which does not collect donations."
+                    },
+                    "is_emergency": {
+                        "type": "boolean"
+                    },
+                    "published_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "When the request was published."
+                    }
+                },
+                "required": [
+                    "reference",
+                    "status",
+                    "status_label",
+                    "facility_name",
+                    "facility_logo_url",
+                    "facility_initials",
+                    "blood_group",
+                    "donations_needed",
+                    "donations_ongoing",
+                    "units_ready_on_site",
+                    "accepts_donations",
+                    "is_emergency",
+                    "published_at"
+                ],
+                "title": "BloodRequestResource"
+            },
+            "ChangePasswordRequest": {
+                "type": "object",
+                "description": "R1.8: a new password, with the current one to prove it is the person at the keyboard. The rule for a new password is\nthe system's own (`Password::defaults()`, the same one the web's password pages use), and a new password must differ\nfrom the current one. Wrong guesses of the current password are counted per person, five a minute.",
+                "properties": {
+                    "current_password": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "current_password",
+                    "password",
+                    "password_confirmation"
+                ],
+                "title": "ChangePasswordRequest"
+            },
+            "ConflictResource": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ],
+                "title": "ConflictResource"
+            },
+            "ContactCodeSentResource": {
+                "type": "object",
+                "properties": {
+                    "contact": {
+                        "type": "string",
+                        "description": "The contact as the donor typed it, tidied (a mobile number in +63 form)."
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "description": "When the code stops being good, ISO 8601. A new one can be asked for after it."
+                    }
+                },
+                "required": [
+                    "contact",
+                    "expires_at"
+                ],
+                "title": "ContactCodeSentResource"
+            },
+            "ContactResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "contact": {
+                        "type": "string",
+                        "description": "The email address or phone number."
+                    },
+                    "kind": {
+                        "type": "string",
+                        "description": "`EMAIL` or `PHONE_NUMBER`."
+                    },
+                    "verified": {
+                        "type": "boolean",
+                        "description": "True once the donor has proved the contact is theirs."
+                    },
+                    "notify": {
+                        "type": "boolean",
+                        "description": "True when operational notices are sent to this contact."
+                    },
+                    "can_remove": {
+                        "type": "boolean",
+                        "description": "False for the donor's last verified contact, which cannot be removed."
+                    }
+                },
+                "required": [
+                    "id",
+                    "contact",
+                    "kind",
+                    "verified",
+                    "notify",
+                    "can_remove"
+                ],
+                "title": "ContactResource"
+            },
+            "CurrentVisitResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "facility_name": {
+                        "type": "string"
+                    },
+                    "started_at": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "status_label": {
+                        "type": "string",
+                        "description": "Display text; it may change wording, so the contract is a plain string."
+                    },
+                    "waiting_for": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The step the donor is waiting for, for example `interview`; null when no step is named."
+                    },
+                    "instruction": {
+                        "type": "string",
+                        "description": "What to expect from this step, in words for the donor."
+                    },
+                    "source": {
+                        "type": "string",
+                        "description": "Display text, `Blood drive` or `Facility visit`."
+                    },
+                    "stages": {
+                        "type": "array",
+                        "description": "The steps staff recorded, in order. `stage_name` is display text; new stages are added over time, so it is a plain string.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "stage_name": {
+                                    "type": "string"
+                                },
+                                "description": {
+                                    "type": "string"
+                                },
+                                "occurred_at": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "stage_name",
+                                "description",
+                                "occurred_at"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "facility_name",
+                    "started_at",
+                    "status",
+                    "status_label",
+                    "waiting_for",
+                    "instruction",
+                    "source",
+                    "stages"
+                ],
+                "title": "CurrentVisitResource"
+            },
+            "DeactivateDonorRequest": {
+                "type": "object",
+                "description": "R2.1: leaving donor access asks for the current password, as the web's confirmation does, and its failed guesses\ncount with the web's (same action prefix).",
+                "properties": {
+                    "password": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "The donor access version the app last read (`donor_access_version`); a mismatch is a conflict.",
+                        "minimum": 0
+                    }
+                },
+                "required": [
+                    "password"
+                ],
+                "title": "DeactivateDonorRequest"
+            },
+            "DonationVisitResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "facility_name": {
+                        "type": "string"
+                    },
+                    "donation_date": {
+                        "type": "string"
+                    },
+                    "started_at": {
+                        "type": "string"
+                    },
+                    "ended_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "status_label": {
+                        "type": "string",
+                        "description": "Display text; it may change wording, so the contract is a plain string."
+                    },
+                    "outcome": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "`donated`, `deferred` or `cancelled`; null while the visit has no outcome."
+                    },
+                    "source": {
+                        "type": "string",
+                        "description": "Display text, `Blood drive` or `Facility visit`."
+                    },
+                    "blood_group": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null when no blood type was recorded at that visit."
+                    },
+                    "stages": {
+                        "type": "array",
+                        "description": "The steps staff recorded, in order. `stage_name` is display text; new stages are added over time, so it is a plain string.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "stage_name": {
+                                    "type": "string"
+                                },
+                                "description": {
+                                    "type": "string"
+                                },
+                                "occurred_at": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "stage_name",
+                                "description",
+                                "occurred_at"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "facility_name",
+                    "donation_date",
+                    "started_at",
+                    "ended_at",
+                    "status",
+                    "status_label",
+                    "outcome",
+                    "source",
+                    "blood_group",
+                    "stages"
+                ],
+                "title": "DonationVisitResource"
+            },
+            "DonorEligibilityResource": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "description": "`first_donation`, `waiting` (until `eligible_date`), `eligible`, `deferred`, or `age_limit` (past the oldest age to donate, R4.1), as the donor panel names it."
+                    },
+                    "summary": {
+                        "type": "string",
+                        "description": "The web Eligibility page's own sentence for the state, for example `Ready for screening`."
+                    },
+                    "eligible_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The first day the donor may give again; null when no date applies."
+                    },
+                    "deferral": {
+                        "type": "string",
+                        "description": "Display text for the kind of deferral, `None` when there is none."
+                    },
+                    "deferral_status": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "`TEMPORARY`, `INDEFINITE` or `PERMANENT`; null when there is no deferral."
+                    },
+                    "deferred_until": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "When a temporary deferral ends."
+                    },
+                    "deferral_ended": {
+                        "type": "boolean",
+                        "description": "True once a temporary deferral's date has come."
+                    },
+                    "deferral_facility": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The blood bank that recorded the deferral, so the donor knows whom to ask."
+                    },
+                    "days_since_donation": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Whole days since the last completed donation."
+                    },
+                    "visit": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "The visit-underway callout the Eligibility page shows; null when there is none.",
+                        "properties": {
+                            "title": {
+                                "type": "string"
+                            },
+                            "site_name": {
+                                "type": "string"
+                            },
+                            "message": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "title",
+                            "site_name",
+                            "message"
+                        ]
+                    },
+                    "suggestions": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "The \"You can help\" callout: matching requests and upcoming drives. Null unless the donor is eligible with no visit underway and there is something to offer.",
+                        "properties": {
+                            "title": {
+                                "type": "string"
+                            },
+                            "requests": {
+                                "type": "integer"
+                            },
+                            "drives": {
+                                "type": "integer"
+                            },
+                            "message": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "title",
+                            "requests",
+                            "drives",
+                            "message"
+                        ]
+                    },
+                    "show_donation_locations": {
+                        "type": "boolean",
+                        "description": "Whether the Eligibility page offers the donation locations: the donor is not eligible yet and has no visit underway."
+                    },
+                    "help": {
+                        "type": "array",
+                        "description": "The \"About eligibility\" help, general information; staff screening decides.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {
+                                    "type": "string"
+                                },
+                                "text": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "title",
+                                "text"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "status",
+                    "summary",
+                    "eligible_date",
+                    "deferral",
+                    "deferral_status",
+                    "deferred_until",
+                    "deferral_ended",
+                    "deferral_facility",
+                    "days_since_donation",
+                    "visit",
+                    "suggestions",
+                    "show_donation_locations",
+                    "help"
+                ],
+                "title": "DonorEligibilityResource"
+            },
+            "DonorRequestResource": {
+                "type": "object",
+                "properties": {
+                    "reference": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "The status code, for example `PENDING`."
+                    },
+                    "status_label": {
+                        "type": "string",
+                        "description": "The status in words, as the donor panel shows it."
+                    },
+                    "facility_name": {
+                        "type": "string",
+                        "description": "The requesting facility, or `Requesting facility unavailable` when it is not active."
+                    },
+                    "facility_logo_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The requesting facility's logo URL, or null when it has none or is not active."
+                    },
+                    "facility_initials": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Up to two capitals from the facility's name, to draw when there is no logo or it will not load; null when the facility is not active."
+                    },
+                    "blood_group": {
+                        "type": "string",
+                        "description": "For example `O+`."
+                    },
+                    "donations_needed": {
+                        "type": "integer",
+                        "description": "Donations still needed."
+                    },
+                    "donations_ongoing": {
+                        "type": "integer",
+                        "description": "Donations in progress."
+                    },
+                    "units_ready_on_site": {
+                        "type": "integer",
+                        "description": "Units ready on site."
+                    },
+                    "accepts_donations": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "False for a blood station, which does not collect donations; null when the facility is not active."
+                    },
+                    "is_emergency": {
+                        "type": "boolean"
+                    },
+                    "published_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "When the request was published."
+                    },
+                    "share_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The link that shares the request's public card; null once it is closed."
+                    },
+                    "guidance": {
+                        "type": "object",
+                        "description": "`state` is `visit` (a visit underway), `profile` (not eligible yet) or `none`; `message` is the sentence to show.",
+                        "properties": {
+                            "state": {
+                                "type": "string"
+                            },
+                            "message": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "state",
+                            "message"
+                        ]
+                    },
+                    "donation_locations": {
+                        "type": "array",
+                        "description": "The blood banks to give at: the requesting bank first, then nearest first from the donor's home barangay (alphabetical without a pin). Banks only.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "slug": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "address": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "maps_query": {
+                                    "type": "string"
+                                },
+                                "distance_km": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "is_requesting_facility": {
+                                    "type": "boolean"
+                                },
+                                "hours_today": {
+                                    "type": "string"
+                                },
+                                "donation_days_and_hrs": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "day": {
+                                                "type": "string"
+                                            },
+                                            "is_24h": {
+                                                "type": "boolean"
+                                            },
+                                            "open": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "close": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "day",
+                                            "is_24h",
+                                            "open",
+                                            "close"
+                                        ]
+                                    }
+                                },
+                                "contacts": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string"
+                                            },
+                                            "value": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "kind",
+                                            "value"
+                                        ]
+                                    }
+                                }
+                            },
+                            "required": [
+                                "slug",
+                                "name",
+                                "address",
+                                "maps_query",
+                                "distance_km",
+                                "is_requesting_facility",
+                                "hours_today",
+                                "donation_days_and_hrs",
+                                "contacts"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "reference",
+                    "status",
+                    "status_label",
+                    "facility_name",
+                    "facility_logo_url",
+                    "facility_initials",
+                    "blood_group",
+                    "donations_needed",
+                    "donations_ongoing",
+                    "units_ready_on_site",
+                    "accepts_donations",
+                    "is_emergency",
+                    "published_at",
+                    "share_url",
+                    "guidance",
+                    "donation_locations"
+                ],
+                "title": "DonorRequestResource"
+            },
+            "DonorRequestSummaryResource": {
+                "type": "object",
+                "properties": {
+                    "reference": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "The status code. The scoped feed lists pending requests only; all-requests cards carry their own."
+                    },
+                    "status_label": {
+                        "type": "string",
+                        "description": "The status in words, as the donor panel shows it."
+                    },
+                    "facility_name": {
+                        "type": "string",
+                        "description": "The requesting facility, or `Requesting facility unavailable` when it is not active."
+                    },
+                    "facility_logo_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The requesting facility's logo URL, or null when it has none or is not active."
+                    },
+                    "facility_initials": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Up to two capitals from the facility's name, to draw when there is no logo or it will not load; null when the facility is not active."
+                    },
+                    "blood_group": {
+                        "type": "string",
+                        "description": "For example `O+`."
+                    },
+                    "donations_needed": {
+                        "type": "integer",
+                        "description": "Donations still needed."
+                    },
+                    "donations_ongoing": {
+                        "type": "integer",
+                        "description": "Donations in progress."
+                    },
+                    "units_ready_on_site": {
+                        "type": "integer",
+                        "description": "Units ready on site."
+                    },
+                    "accepts_donations": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "False for a blood station, which does not collect donations; null when the facility is not active."
+                    },
+                    "is_emergency": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "reference",
+                    "status",
+                    "status_label",
+                    "facility_name",
+                    "facility_logo_url",
+                    "facility_initials",
+                    "blood_group",
+                    "donations_needed",
+                    "donations_ongoing",
+                    "units_ready_on_site",
+                    "accepts_donations",
+                    "is_emergency"
+                ],
+                "title": "DonorRequestSummaryResource"
+            },
+            "DonorUserResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "first_name": {
+                        "type": "string"
+                    },
+                    "last_name": {
+                        "type": "string"
+                    },
+                    "display_name": {
+                        "type": "string"
+                    },
+                    "donor_id": {
+                        "type": "string"
+                    },
+                    "blood_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null until a blood type has been recorded for the donor."
+                    },
+                    "total_donations": {
+                        "type": "integer"
+                    },
+                    "first_donation_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The day of the first donation recorded here, as the donor panel's donation record shows it; null before any."
+                    },
+                    "last_donation_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The day of the last donation recorded here; null before any."
+                    },
+                    "next_donation": {
+                        "type": "string",
+                        "description": "What comes next, in the donor panel's Overview wording, for example `Ready for screening`. Staff screening decides whether a donation goes ahead."
+                    },
+                    "eligible_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "eligibility_status": {
+                        "type": "string",
+                        "description": "One of `first_donation`, `waiting` (until `eligible_date`), `eligible`, `deferred`, or `age_limit` (past the oldest age to donate, R4.1), as the donor panel's home names it."
+                    },
+                    "live_location_consented": {
+                        "type": "boolean"
+                    },
+                    "active_status": {
+                        "type": "string"
+                    },
+                    "donor_access_version": {
+                        "type": "integer",
+                        "description": "Sent back when leaving donor access, so a change made elsewhere in the meantime is a conflict (OCC)."
+                    },
+                    "termsconditions_consented": {
+                        "type": "boolean"
+                    },
+                    "require_pw_change": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "email",
+                    "first_name",
+                    "last_name",
+                    "display_name",
+                    "donor_id",
+                    "blood_type",
+                    "total_donations",
+                    "first_donation_on",
+                    "last_donation_on",
+                    "next_donation",
+                    "eligible_date",
+                    "eligibility_status",
+                    "live_location_consented",
+                    "active_status",
+                    "donor_access_version",
+                    "termsconditions_consented",
+                    "require_pw_change"
+                ],
+                "title": "DonorUserResource"
+            },
+            "DriveResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "venue_name": {
+                        "type": "string"
+                    },
+                    "complete_address": {
+                        "type": "string"
+                    },
+                    "maps_query": {
+                        "type": "string",
+                        "description": "The venue's coordinates (`lat,lng`) or its address: the target for the phone's maps app."
+                    },
+                    "starts_at": {
+                        "type": "string"
+                    },
+                    "ends_at": {
+                        "type": "string"
+                    },
+                    "posted_at": {
+                        "type": "string",
+                        "description": "When the drive was announced."
+                    },
+                    "host_name": {
+                        "type": "string",
+                        "description": "The hosting facility."
+                    },
+                    "host_logo_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The hosting facility's uploaded logo URL, or null when none is available."
+                    },
+                    "host_initials": {
+                        "type": "string",
+                        "description": "Up to two capitals from the host's name, to draw when it has no logo or the file will not load."
+                    },
+                    "banner_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The drive's cover photo URL, or null when the host added none."
+                    },
+                    "partners": {
+                        "type": "array",
+                        "description": "Partner facilities that accepted.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "organization_partners": {
+                        "type": "array",
+                        "description": "Named organizations, no account.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "phase": {
+                        "type": "string",
+                        "description": "`Upcoming` or `Ongoing`; a finished drive is not listed."
+                    },
+                    "willing": {
+                        "type": "boolean",
+                        "description": "Whether this donor is on the list for the drive."
+                    },
+                    "can_vote": {
+                        "type": "boolean",
+                        "description": "Whether this donor can mark themselves willing now."
+                    },
+                    "vote_blocked_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Why not, in words for the donor, when they cannot vote."
+                    },
+                    "share_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Facebook's share dialog with the public drive URL in its `u` parameter. Null when the host is inactive."
+                    }
+                },
+                "required": [
+                    "id",
+                    "venue_name",
+                    "complete_address",
+                    "maps_query",
+                    "starts_at",
+                    "ends_at",
+                    "posted_at",
+                    "host_name",
+                    "host_logo_url",
+                    "host_initials",
+                    "banner_url",
+                    "partners",
+                    "organization_partners",
+                    "phase",
+                    "willing",
+                    "can_vote",
+                    "vote_blocked_reason",
+                    "share_url"
+                ],
+                "title": "DriveResource"
+            },
+            "FacilityResource": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "logo_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The facility's uploaded logo URL, or null when it has no logo."
+                    },
+                    "initials": {
+                        "type": "string",
+                        "description": "Up to two capitals from the facility's name, to draw when it has no logo or the file will not load."
+                    },
+                    "kind": {
+                        "type": "string",
+                        "description": "`Blood bank` or `Blood station`."
+                    },
+                    "accepts_donations": {
+                        "type": "boolean",
+                        "description": "False for a blood station, which does not collect donations."
+                    },
+                    "address": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "maps_query": {
+                        "type": "string",
+                        "description": "The facility's coordinates (`lat,lng`) or its address: the target for the phone's maps app."
+                    },
+                    "hours_today": {
+                        "type": "string",
+                        "description": "Today's published hours, for example `8:00 AM \u2013 4:00 PM`."
+                    },
+                    "work_days_and_hrs": {
+                        "type": "array",
+                        "description": "The facility's weekly working hours.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "day": {
+                                    "type": "string"
+                                },
+                                "is_24h": {
+                                    "type": "boolean"
+                                },
+                                "open": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "close": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "day",
+                                "is_24h",
+                                "open",
+                                "close"
+                            ]
+                        }
+                    },
+                    "donation_days_and_hrs": {
+                        "type": "array",
+                        "description": "The weekly hours it takes donations; empty for a station.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "day": {
+                                    "type": "string"
+                                },
+                                "is_24h": {
+                                    "type": "boolean"
+                                },
+                                "open": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "close": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "day",
+                                "is_24h",
+                                "open",
+                                "close"
+                            ]
+                        }
+                    },
+                    "contacts": {
+                        "type": "array",
+                        "description": "Verified email addresses and phone numbers only.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "kind": {
+                                    "type": "string"
+                                },
+                                "value": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "kind",
+                                "value"
+                            ]
+                        }
+                    },
+                    "scarcity": {
+                        "type": "array",
+                        "description": "Only the combinations with something to say; `alert` is false for stock shown as stock.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "label": {
+                                    "type": "string"
+                                },
+                                "text": {
+                                    "type": "string"
+                                },
+                                "critical": {
+                                    "type": "boolean"
+                                },
+                                "alert": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "label",
+                                "text",
+                                "critical",
+                                "alert"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "slug",
+                    "name",
+                    "logo_url",
+                    "initials",
+                    "kind",
+                    "accepts_donations",
+                    "address",
+                    "maps_query",
+                    "hours_today",
+                    "work_days_and_hrs",
+                    "donation_days_and_hrs",
+                    "contacts",
+                    "scarcity"
+                ],
+                "title": "FacilityResource"
+            },
+            "HelpResource": {
+                "type": "object",
+                "properties": {
+                    "notice": {
+                        "type": "string",
+                        "description": "Shown with the help: general information, staff decide eligibility at screening."
+                    },
+                    "categories": {
+                        "type": "array",
+                        "description": "The FAQ's topics, in the order they are offered.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "faqs": {
+                        "type": "array",
+                        "description": "`category` is one of `categories`.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "category": {
+                                    "type": "string"
+                                },
+                                "question": {
+                                    "type": "string"
+                                },
+                                "answer": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "category",
+                                "question",
+                                "answer"
+                            ]
+                        }
+                    },
+                    "requirements": {
+                        "type": "array",
+                        "description": "What a donor needs to be able to donate.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {
+                                    "type": "string"
+                                },
+                                "description": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "title",
+                                "description"
+                            ]
+                        }
+                    },
+                    "steps": {
+                        "type": "array",
+                        "description": "The donation journey, in order; `phase` groups the steps.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "step": {
+                                    "type": "string"
+                                },
+                                "phase": {
+                                    "type": "string"
+                                },
+                                "title": {
+                                    "type": "string"
+                                },
+                                "description": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "step",
+                                "phase",
+                                "title",
+                                "description"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "notice",
+                    "categories",
+                    "faqs",
+                    "requirements",
+                    "steps"
+                ],
+                "title": "HelpResource"
+            },
+            "HistoryYearsResource": {
+                "type": "object",
+                "properties": {
+                    "years": {
+                        "type": "array",
+                        "description": "Newest first.",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "required": [
+                    "years"
+                ],
+                "title": "HistoryYearsResource"
+            },
+            "LiveLocationConsentResource": {
+                "type": "object",
+                "properties": {
+                    "live_location_consented": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "live_location_consented",
+                    "message"
+                ],
+                "title": "LiveLocationConsentResource"
+            },
+            "LocationSharingResource": {
+                "type": "object",
+                "properties": {
+                    "consented": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "consented"
+                ],
+                "title": "LocationSharingResource"
+            },
+            "LoginChallengeResource": {
+                "type": "object",
+                "properties": {
+                    "challenge_required": {
+                        "type": "boolean"
+                    },
+                    "otp_reason": {
+                        "type": "string",
+                        "description": "Why the code is asked for. Display text."
+                    },
+                    "temp_token": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "challenge_required",
+                    "otp_reason",
+                    "temp_token"
+                ],
+                "title": "LoginChallengeResource"
+            },
+            "LoginRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "device_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "email",
+                    "password",
+                    "device_id"
+                ],
+                "title": "LoginRequest"
+            },
+            "MessageResource": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ],
+                "title": "MessageResource"
+            },
+            "NotificationChoicesResource": {
+                "type": "object",
+                "properties": {
+                    "groups": {
+                        "type": "array",
+                        "description": "Display text in `label` and `description`; groups may be added, so `key` is a plain string.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "key": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "description": {
+                                    "type": "string"
+                                },
+                                "enabled": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "key",
+                                "label",
+                                "description",
+                                "enabled"
+                            ]
+                        }
+                    },
+                    "break_until": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "When the running break ends; null when there is none."
+                    }
+                },
+                "required": [
+                    "groups",
+                    "break_until"
+                ],
+                "title": "NotificationChoicesResource"
+            },
+            "PasswordResetCodeRequest": {
+                "type": "object",
+                "description": "R1.9: the mobile number and the 6-digit code texted to it. A code is read with the spaces a person may type in it\n(\"482 913\"), as the web's page does.",
+                "properties": {
+                    "contact": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "code": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "contact",
+                    "code"
+                ],
+                "title": "PasswordResetCodeRequest"
+            },
+            "PasswordResetCompleteRequest": {
+                "type": "object",
+                "description": "R1.9: the proof that the code was right, the new password (the system's own rule, as every password page applies it)\nand the device the donor is on, which is trusted when the password is set (R1.13). The password is checked here,\nbefore the code is touched, so a weak one does not use the code up.",
+                "properties": {
+                    "proof": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "device_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "proof",
+                    "password",
+                    "device_id",
+                    "password_confirmation"
+                ],
+                "title": "PasswordResetCompleteRequest"
+            },
+            "PasswordResetProofResource": {
+                "type": "object",
+                "properties": {
+                    "proof": {
+                        "type": "string",
+                        "description": "A sealed, short-lived note that this code was entered right; send it with the new password. It dies with the code (15 minutes), when it is used or when a new code is asked for."
+                    }
+                },
+                "required": [
+                    "proof"
+                ],
+                "title": "PasswordResetProofResource"
+            },
+            "PasswordResetRequest": {
+                "type": "object",
+                "description": "R1.9: who is asking for a link to set a new password: the email address or phone number of the account.",
+                "properties": {
+                    "contact": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "contact"
+                ],
+                "title": "PasswordResetRequest"
+            },
+            "PasswordResetRequestedResource": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string",
+                        "description": "`code` when a 6-digit code was texted to a mobile number or emailed to an address (enter it in the app); `link` when a link was emailed (open it in a browser)."
+                    }
+                },
+                "required": [
+                    "message",
+                    "method"
+                ],
+                "title": "PasswordResetRequestedResource"
+            },
+            "PersonalInformationResource": {
+                "type": "object",
+                "properties": {
+                    "full_name": {
+                        "type": "string"
+                    },
+                    "birthdate": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Date of birth, `YYYY-MM-DD`."
+                    },
+                    "sex": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "As recorded, for example `MALE` or `FEMALE`."
+                    },
+                    "address": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Barangay, city and province."
+                    }
+                },
+                "required": [
+                    "full_name",
+                    "birthdate",
+                    "sex",
+                    "address"
+                ],
+                "title": "PersonalInformationResource"
+            },
+            "RegisterPushTokenRequest": {
+                "type": "object",
+                "description": "R6.1: the push service's address for the phone, as the app received it.",
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "maxLength": 512
+                    }
+                },
+                "required": [
+                    "token"
+                ],
+                "title": "RegisterPushTokenRequest"
+            },
+            "ReportLocationRequest": {
+                "type": "object",
+                "properties": {
+                    "latitude": {
+                        "type": "number",
+                        "minimum": 4.5,
+                        "maximum": 21.5
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "minimum": 116,
+                        "maximum": 127
+                    }
+                },
+                "required": [
+                    "latitude",
+                    "longitude"
+                ],
+                "title": "ReportLocationRequest"
+            },
+            "SendContactCodeRequest": {
+                "type": "object",
+                "description": "R1.23: ask for a code to be sent to a contact the donor wants to add, or to one of their own that is not verified.\nThe current password is asked before anything is sent, so a stolen session cannot add a way in.",
+                "properties": {
+                    "contact": {
+                        "type": "string",
+                        "description": "An email address or a Philippine mobile number.",
+                        "maxLength": 255
+                    },
+                    "password": {
+                        "type": "string",
+                        "description": "The donor's current password."
+                    }
+                },
+                "required": [
+                    "contact",
+                    "password"
+                ],
+                "title": "SendContactCodeRequest"
+            },
+            "SetDriveWillingnessRequest": {
+                "type": "object",
+                "description": "R5.3-EX14: the state the donor wants, willing or not. Asking for the state they already have changes nothing, so a\ndouble tap cannot undo itself the way a toggle would.",
+                "properties": {
+                    "willing": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "willing"
+                ],
+                "title": "SetDriveWillingnessRequest"
+            },
+            "StartNotificationBreakRequest": {
+                "type": "object",
+                "description": "R6.4: a break of the length the donor chose: a whole number and a unit (days, weeks or months). The type is checked here;\nthe rules about length (at least 1, up to a year) are the service's, so the donor panel and the API cannot differ.",
+                "properties": {
+                    "amount": {
+                        "type": "integer"
+                    },
+                    "unit": {
+                        "type": "string",
+                        "enum": [
+                            "days",
+                            "weeks",
+                            "months"
+                        ]
+                    }
+                },
+                "required": [
+                    "amount",
+                    "unit"
+                ],
+                "title": "StartNotificationBreakRequest"
+            },
+            "StopUsingDataRequest": {
+                "type": "object",
+                "description": "R2.11: the current password, to prove it is the person at the keyboard before their profile is blocked. Wrong guesses\nare counted per person, five a minute, with the same key as the donor panel's confirmation (`self-block`), so the web\nand the app count together.",
+                "properties": {
+                    "password": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "password"
+                ],
+                "title": "StopUsingDataRequest"
+            },
+            "TermsBlockResource": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "`heading`, `paragraph`, `list_item`, `quote`, `rule` or `table`."
+                    },
+                    "level": {
+                        "type": "integer",
+                        "description": "A heading's level (1 to 6) or a list item's depth (0 is the top); 0 otherwise."
+                    },
+                    "ordered": {
+                        "type": "boolean",
+                        "description": "True for an item of a numbered list."
+                    },
+                    "number": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "A numbered list item's number."
+                    },
+                    "anchor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "A heading's id on the web page (the target of a `#section` link, such as `part-b--data-privacy-notice`); null for any other block."
+                    },
+                    "spans": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TermsSpanResource"
+                        }
+                    },
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TermsRowResource"
+                        }
+                    }
+                },
+                "required": [
+                    "type",
+                    "level",
+                    "ordered",
+                    "number",
+                    "anchor",
+                    "spans",
+                    "rows"
+                ],
+                "title": "TermsBlockResource"
+            },
+            "TermsCellResource": {
+                "type": "object",
+                "properties": {
+                    "spans": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TermsSpanResource"
+                        }
+                    }
+                },
+                "required": [
+                    "spans"
+                ],
+                "title": "TermsCellResource"
+            },
+            "TermsDocumentResource": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "string",
+                        "description": "A short name for this exact text; it changes when the Terms change."
+                    },
+                    "blocks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TermsBlockResource"
+                        }
+                    }
+                },
+                "required": [
+                    "version",
+                    "blocks"
+                ],
+                "title": "TermsDocumentResource"
+            },
+            "TermsRowResource": {
+                "type": "object",
+                "properties": {
+                    "header": {
+                        "type": "boolean"
+                    },
+                    "cells": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TermsCellResource"
+                        }
+                    }
+                },
+                "required": [
+                    "header",
+                    "cells"
+                ],
+                "title": "TermsRowResource"
+            },
+            "TermsSpanResource": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string"
+                    },
+                    "bold": {
+                        "type": "boolean"
+                    },
+                    "italic": {
+                        "type": "boolean"
+                    },
+                    "href": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "A web or mail address, or `#section` within the document; null for plain text."
+                    }
+                },
+                "required": [
+                    "text",
+                    "bold",
+                    "italic",
+                    "href"
+                ],
+                "title": "TermsSpanResource"
+            },
+            "TrustedDeviceResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "platform": {
+                        "type": "string"
+                    },
+                    "is_current_device": {
+                        "type": "boolean"
+                    },
+                    "last_used": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "label",
+                    "platform",
+                    "is_current_device",
+                    "last_used"
+                ],
+                "title": "TrustedDeviceResource"
+            },
+            "UpdateContactRequest": {
+                "type": "object",
+                "description": "R6.1-EX3: turn contact-channel delivery of operational notices on or off for one of the donor's own contacts.",
+                "properties": {
+                    "notify": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "notify"
+                ],
+                "title": "UpdateContactRequest"
+            },
+            "UpdateNotificationChoicesRequest": {
+                "type": "object",
+                "description": "R6.4: switch groups of operational notices on or off. Only the groups the system has can be named; one not named is\nleft as it was.",
+                "properties": {
+                    "groups": {
+                        "type": "object",
+                        "properties": {
+                            "ELIGIBILITY": {
+                                "type": "boolean"
+                            },
+                            "BLOOD_REQUESTS": {
+                                "type": "boolean"
+                            },
+                            "DRIVE_ANNOUNCEMENTS": {
+                                "type": "boolean"
+                            },
+                            "DRIVE_CHANGES": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "ELIGIBILITY",
+                            "BLOOD_REQUESTS",
+                            "DRIVE_ANNOUNCEMENTS",
+                            "DRIVE_CHANGES"
+                        ]
+                    }
+                },
+                "required": [
+                    "groups"
+                ],
+                "title": "UpdateNotificationChoicesRequest"
+            },
+            "VerifyLoginRequest": {
+                "type": "object",
+                "properties": {
+                    "temp_token": {
+                        "type": "string",
+                        "maxLength": 128
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "device_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "temp_token",
+                    "code",
+                    "device_id"
+                ],
+                "title": "VerifyLoginRequest"
+            }
+        },
+        "responses": {
+            "ValidationException": {
+                "description": "Validation error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Errors overview."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "description": "A detailed description of each field that failed validation.",
+                                    "additionalProperties": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "required": [
+                                "message",
+                                "errors"
+                            ]
+                        }
+                    }
+                }
+            },
+            "NotFoundHttpException": {
+                "description": "Not found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "AuthenticationException": {
+                "description": "Unauthenticated",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "AuthorizationException": {
+                "description": "Authorization error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "CodeNotSent": {
+                "description": "Validation error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Errors overview."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "description": "A detailed description of each field that failed validation.",
+                                    "additionalProperties": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "required": [
+                                "message",
+                                "errors"
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

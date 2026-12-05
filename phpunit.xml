@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+        <testsuite name="Integration">
+            <directory>tests/Integration</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <!-- Collision re-execs the PHPUnit process for the failure report and
+             does not inherit a `php -d memory_limit=...` from the CLI, so the
+             raise has to live here or a failing suite OOMs at 128M while
+             rendering. See the note in implementation-requirement-checklist.md. -->
+        <ini name="memory_limit" value="1G"/>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="APP_ADMIN_PROVINCE" value="Leyte"/>
+        <env name="APP_ADMIN_CITY" value="Ormoc City"/>
+        <env name="APP_ADMIN_BARANGAY" value="Cogon Combado"/>
+        <!-- The extra app administrators of a developer's .env are not the tests': a test that needs them sets config('seeding.extra_admins'). -->
+        <env name="APP_ADMIN_2_EMAIL" value=""/>
+        <env name="APP_ADMIN_3_EMAIL" value=""/>
+        <!-- Nor are the demo script's people: a test that seeds them sets config('seeding.demo'). -->
+        <env name="DEMO_FIXED_IDS" value="false"/>
+        <env name="DEMO_RESEARCHER_B_EMAIL" value=""/>
+        <env name="DEMO_RESEARCHER_C_EMAIL" value=""/>
+        <env name="DEMO_LOURDES_EMAIL" value=""/>
+        <env name="DEMO_TERESITA_EMAIL" value=""/>
+        <env name="DEMO_CARL_EMAIL" value=""/>
+        <env name="DEMO_NOEL_EMAIL" value=""/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="DB_CONNECTION" value="mysql"/>
+        <env name="DB_DATABASE" value="aima_ormoc_test"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="OTP_SENDER" value="log"/>
+        <env name="OTP_LOG_FALLBACK" value="false"/>
+        <env name="SMS_SENDER" value="log"/>
+        <env name="ACCOUNT_LINK_SENDER" value="log"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+    </php>
+</phpunit>

@@ -1,0 +1,129 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '../shared/list-tabs.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/components/**/*';
+@source '../../../../public/js/app/print-report.js';
+@source '../../../../public/js/app/network-stock.js';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer components {
+    /* A facility's logo is not always square: show all of it in the sidebar instead of cropping it to fill. */
+    .fi-tenant-avatar {
+        object-fit: contain;
+    }
+
+    .stage-queue {
+        @apply m-0 list-none p-0;
+    }
+
+    .fi-resource-donation-attempts :is([id^='stage-'], #attempt-details, #donor-details) {
+        @apply scroll-mt-24;
+    }
+
+    /* Values in the detail-list widgets read as neutral text, matching their row. */
+    .fi-fdw-details__value a,
+    .fi-fdw-details__value a:hover {
+        color: inherit;
+    }
+}
+
+/* Match the plugin's unlayered stylesheet while keeping record histories compact. */
+.fi-resource-view-record-page .ftv-card {
+    @apply p-3;
+}
+
+.fi-resource-view-record-page .ftv-card-with-actions {
+    @apply pr-12;
+}
+
+.fi-resource-view-record-page .ftv-items {
+    @apply gap-3;
+}
+
+.fi-resource-view-record-page .ftv-item-dot,
+.fi-resource-view-record-page .ftv-item-caret {
+    @apply top-4.5;
+}
+
+/* disabled-buttons */
+
+.fi-btn[disabled],
+.fi-btn.fi-disabled,
+.fi-btn[aria-disabled='true'],
+.fi-link[disabled],
+.fi-link.fi-disabled,
+.fi-link[aria-disabled='true'],
+.fi-icon-btn[disabled],
+.fi-icon-btn.fi-disabled,
+.fi-icon-btn[aria-disabled='true'] {
+    color: var(--gray-400) !important;
+    cursor: not-allowed !important;
+    opacity: 1 !important;
+    box-shadow: none !important;
+}
+.fi-btn[disabled],
+.fi-btn.fi-disabled,
+.fi-btn[aria-disabled='true'] {
+    background-color: var(--gray-200) !important;
+    border-color: var(--gray-300) !important;
+}
+.fi-btn[disabled] .fi-icon,
+.fi-btn.fi-disabled .fi-icon,
+.fi-btn[aria-disabled='true'] .fi-icon,
+.fi-link[disabled] .fi-icon,
+.fi-link.fi-disabled .fi-icon,
+.fi-link[aria-disabled='true'] .fi-icon,
+.fi-icon-btn[disabled] .fi-icon,
+.fi-icon-btn.fi-disabled .fi-icon,
+.fi-icon-btn[aria-disabled='true'] .fi-icon {
+    color: var(--gray-400) !important;
+}
+.dark .fi-btn[disabled],
+.dark .fi-btn.fi-disabled,
+.dark .fi-btn[aria-disabled='true'] {
+    background-color: var(--gray-700) !important;
+    border-color: var(--gray-600) !important;
+}
+.dark .fi-btn[disabled],
+.dark .fi-btn.fi-disabled,
+.dark .fi-btn[aria-disabled='true'],
+.dark .fi-link[disabled],
+.dark .fi-link.fi-disabled,
+.dark .fi-link[aria-disabled='true'],
+.dark .fi-icon-btn[disabled],
+.dark .fi-icon-btn.fi-disabled,
+.dark .fi-icon-btn[aria-disabled='true'],
+.dark .fi-btn.fi-disabled .fi-icon,
+.dark .fi-icon-btn.fi-disabled .fi-icon {
+    color: var(--gray-500) !important;
+}
+
+/* neutral-badges */
+
+body:has(.panel-neutral-badges) .fi-ta .fi-badge:not(.fi-color),
+body:has(.panel-neutral-badges) .fi-ta .fi-badge:not(.fi-color) .fi-icon {
+    color: var(--gray-950);
+}
+.dark body:has(.panel-neutral-badges) .fi-ta .fi-badge:not(.fi-color),
+.dark body:has(.panel-neutral-badges) .fi-ta .fi-badge:not(.fi-color) .fi-icon {
+    color: white;
+}
+
+/* type-tile */
+
+body:has(.panel-type-tile) .fi-ta .fi-badge.fi-size-lg {
+    min-width: 3rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 0.75rem;
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+.fi-btn.wizard-next:disabled {
+    @apply cursor-not-allowed bg-gray-400! text-gray-100! opacity-100! shadow-none! dark:bg-gray-600! dark:text-gray-400!;
+}

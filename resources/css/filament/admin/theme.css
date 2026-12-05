@@ -1,0 +1,22 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '../shared/list-tabs.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/components/**/*';
+@source '../../../../public/js/app/print-report.js';
+@source '../../../../public/js/app/network-stock.js';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer components {
+    /* Values in the detail-list widgets read as neutral text, matching their row. */
+    .fi-fdw-details__value a,
+    .fi-fdw-details__value a:hover {
+        color: inherit;
+    }
+}
+
+.fi-btn.wizard-next:disabled {
+    @apply cursor-not-allowed bg-gray-400! text-gray-100! opacity-100! shadow-none! dark:bg-gray-600! dark:text-gray-400!;
+}

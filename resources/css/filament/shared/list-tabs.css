@@ -1,0 +1,53 @@
+/*
+ * The underlined tab row of a list (the Users list's All, Staff, Pending...), shared by the admin and facility themes. It is for the
+ * tabs of a list page and, on a patient's page, the switch between its Requests and Crossmatches; other form and record tabs keep
+ * Filament's styling.
+ * Dark mode is the class on a parent (as the themes' own custom variant), written out here so the file stands on its own.
+ */
+@layer components {
+    :is(.fi-resource-list-records-page, .fi-resource-view-record-page.fi-resource-patients) .fi-sc-tabs .fi-tabs:not(.fi-contained) {
+        margin-inline: 0;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        /* Draw the rule inside the row so the active underline sits on it. */
+        box-shadow: inset 0 -1px 0 var(--gray-200);
+        column-gap: --spacing(1);
+        overflow-y: hidden;
+
+        :where(.dark, .dark *) & {
+            box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.1);
+        }
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-view-record-page.fi-resource-patients) .fi-sc-tabs .fi-tabs .fi-tabs-item {
+        border-radius: 0;
+        background: transparent;
+        border-bottom: 2px solid transparent;
+        padding-inline: --spacing(3.5);
+        padding-block: --spacing(2);
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-view-record-page.fi-resource-patients) .fi-sc-tabs .fi-tabs .fi-tabs-item:hover,
+    :is(.fi-resource-list-records-page, .fi-resource-view-record-page.fi-resource-patients) .fi-sc-tabs .fi-tabs .fi-tabs-item:focus-visible {
+        background: transparent;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-view-record-page.fi-resource-patients) .fi-sc-tabs .fi-tabs .fi-tabs-item.fi-active {
+        background: transparent;
+        border-bottom-color: var(--primary-600);
+
+        :where(.dark, .dark *) & {
+            border-bottom-color: var(--primary-400);
+        }
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-view-record-page.fi-resource-patients) .fi-sc-tabs .fi-tabs .fi-tabs-item.fi-active .fi-tabs-item-label,
+    :is(.fi-resource-list-records-page, .fi-resource-view-record-page.fi-resource-patients) .fi-sc-tabs .fi-tabs .fi-tabs-item.fi-active svg {
+        color: var(--primary-600);
+
+        :where(.dark, .dark *) & {
+            color: var(--primary-400);
+        }
+    }
+}
