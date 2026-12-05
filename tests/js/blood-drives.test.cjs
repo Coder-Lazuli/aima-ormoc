@@ -286,7 +286,7 @@ for (const content of [
     assert.ok(detail.includes(content), `The detail page includes ${content}`);
 }
 assert.match(detail, /href="\/donation-guide"/, 'The detail page links to donation preparation guidance');
-const mapLinks = [...detail.matchAll(/<a[^>]*href="([^\"]*google\.com\/maps[^\"]*)"[^>]*>(.*?)<\/a>/g)];
+const mapLinks = [...detail.matchAll(/<a[^>]*href="([^"]*google\.com\/maps[^"]*)"[^>]*>(.*?)<\/a>/g)];
 assert.deepEqual(mapLinks.map((link) => link[1]), Array(2).fill('https://www.google.com/maps/search/?api=1&amp;query=11.123%2C124.456'));
 assert.match(mapLinks[1][0], /class="[^"]*\bunderline underline-offset-4\b/, 'The address link is underlined');
 assert.match(mapLinks[1][2], /^Ormoc City <svg[^>]*data-icon="ArrowUpRight"/, 'An external link icon trails the address');
